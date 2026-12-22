@@ -115,3 +115,23 @@ button:active { transform: scale(0.93); filter: brightness(0.8); }
   25% { transform: translateX(-10px); }
   75% { transform: translateX(10px); }
 }
+
+/* обратный отсчёт: светящиеся кольца */
+#countdown { display: flex; gap: 8px; }
+#countdown > div { flex: 1; font-size: 13px; }
+.ring {
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 6px;
+  border-radius: 50%;
+  /* тёмный центр и золотая дуга по краю */
+  background: radial-gradient(closest-side, #1b2458 80%, transparent 82%),
+              conic-gradient(#ffd166 var(--p), rgba(255, 255, 255, 0.18) 0);
+  box-shadow: 0 0 14px rgba(255, 209, 102, 0.45);
+}
+.ring b { font-size: 24px; color: #ffd166; }
+.final .ring { animation: beat 1s infinite; }
+@keyframes beat { 50% { transform: scale(1.12); box-shadow: 0 0 28px #ff5d73; } }
+#nyButton { animation: beat 1.4s infinite; }

@@ -174,6 +174,40 @@
     const NEW_YEAR = new Date(2027, 0, 1, 0, 0);
     let timer = null;
 
+    // создаём четыре кольца таймера
+    const units = ['дни', 'часы', 'мин', 'сек'].map(label => {
+      const unit = document.createElement('div');
+      unit.innerHTML = `<div class="ring"><b></b></div>${label}`;
+      unit.onclick = () => {
+        unit.animate(
+          [{ transform: 'scale(1)' }, { transform: 'scale(1.3) rotate(8deg)' }, { transform: 'scale(1)' }],
+          { duration: 400 }
+        );
+        sparks(unit);
+      };
+      document.getElementById('countdown').appendChild(unit);
+      return unit;
+    });
+
+    // искры, разлетающиеся от нажатого кольца
+    function sparks(element) {
+      const place = element.getBoundingClientRect();
+      for (let i = 0; i < 10; i++) {
+        const spark = document.createElement('span');
+        spark.className = 'confetti';
+        spark.textContent = i % 2 ? '✨' : '❄️';
+        spark.style.left = place.left + place.width / 2 - 12 + 'px';
+        spark.style.top = place.top + place.height / 2 - 12 + 'px';
+        document.body.appendChild(spark);
+        const angle = i / 10 * Math.PI * 2;
+        spark.animate(
+          [{ transform: 'translate(0, 0)', opacity: 1 },
+           { transform: `translate(${Math.cos(angle) * 70}px, ${Math.sin(angle) * 70}px)`, opacity: 0 }],
+          { duration: 700, easing: 'ease-out', fill: 'forwards' }
+        ).onfinish = () => spark.remove();
+      }
+    }
+
     function startCountdown() {
       clearInterval(timer);
       timer = setInterval(tick, 1000);  // обновляем каждую секунду
@@ -188,18 +222,35 @@
         clearInterval(timer);
         document.getElementById('waiting').classList.add('hidden');
         document.getElementById('nyButton').classList.remove('hidden');
+        confetti();
         return;
       }
 
-      const parts = [
-        [Math.floor(left / 86400), 'дни'],
-        [Math.floor(left / 3600) % 24, 'часы'],
-        [Math.floor(left / 60) % 60, 'мин'],
-        [left % 60, 'сек']
+      const values = [
+        Math.floor(left / 86400),       // дни
+        Math.floor(left / 3600) % 24,   // часы
+        Math.floor(left / 60) % 60,     // минуты
+        left % 60                       // секунды
       ];
-      document.getElementById('countdown').innerHTML = parts
-        .map(([number, label]) => `<div><b>${number}</b>${label}</div>`)
-        .join('');
+      const max = [31, 24, 60, 60];     // чему равно полное кольцо
+
+      values.forEach((value, i) => {
+        const ring = units[i].firstChild;
+        const number = ring.firstChild;
+        const text = String(value).padStart(2, '0');
+        ring.style.setProperty('--p', value / max[i] * 100 + '%');
+        if (number.textContent !== text) {
+          number.textContent = text;
+          // новая цифра «падает» сверху
+          number.animate(
+            [{ transform: 'translateY(-16px)', opacity: 0 }, { transform: 'translateY(0)', opacity: 1 }],
+            { duration: 350, easing: 'ease-out' }
+          );
+        }
+      });
+
+      // последние 10 секунд кольца пульсируют
+      document.getElementById('countdown').classList.toggle('final', left <= 10);
     }
 
     document.getElementById('nyButton').onclick = () => {
