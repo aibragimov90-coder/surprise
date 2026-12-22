@@ -69,7 +69,9 @@
     #box.hidden { display: none; }
     #giftText, #newYearText { font-size: 19px; line-height: 1.5; }
     .confetti { position: fixed; left: 50%; top: 50%; font-size: 24px; pointer-events: none; }
-    #error {
+    button { transition: transform 0.1s, filter 0.1s; }
+    button:active { transform: scale(0.93); filter: brightness(0.8); }
+    #error, #quizError {
       min-height: 3em;
       color: #ffe29a;
     }
@@ -118,12 +120,13 @@
     <h2 id="question"></h2>
     <div id="options"></div>
     <button id="next">Дальше</button>
+    <p id="quizError"></p>
   </div>
 
   <!-- Экран 4: финал -->
   <div class="screen hidden" id="done">
     <h1>Спасибо, Камила ❤️</h1>
-    <p id="hint">А это тебе. Нажимай на коробку!</p>
+    <p id="hint">Жми на коробку!</p>
     <div id="box">🎁</div>
     <p id="giftText" class="hidden"></p>
   </div>
@@ -186,11 +189,18 @@
         if (screen === 'newyear') confetti();
       } else {
         errorText.textContent = 'Не та фраза. Подсказка: вспомни про стикер 😉';
-        form.classList.remove('shake');
-        void form.offsetWidth;
-        form.classList.add('shake');
+        shake(form);
       }
     });
+
+    function shake(element) {
+      element.classList.remove('shake');
+      void element.offsetWidth;  // чтобы тряска запускалась каждый раз заново
+      element.classList.add('shake');
+    }
+
+    // нужно, чтобы на iPhone было видно нажатие кнопок
+    document.addEventListener('touchstart', () => {});
 
     let musicOn = true;
     soundButton.addEventListener('click', () => {
@@ -243,6 +253,7 @@
       document.getElementById('question').textContent = q.text;
       const box = document.getElementById('options');
       box.innerHTML = '';
+      document.getElementById('quizError').textContent = '';
 
       if (q.free) {
         const field = document.createElement('textarea');
@@ -257,7 +268,10 @@
         const button = document.createElement('button');
         button.className = 'option';
         button.textContent = option;
-        button.onclick = () => button.classList.toggle('selected');
+        button.onclick = () => {
+          button.classList.toggle('selected');
+          document.getElementById('quizError').textContent = '';
+        };
         box.appendChild(button);
       }
     }
@@ -276,7 +290,13 @@
         chosen = [...document.querySelectorAll('.option.selected')]
           .map(b => b.textContent);
       }
-      if (chosen.length === 0) return;  // без ответа дальше не пускаем
+      // без ответа дальше не пускаем: подсказываем и трясём экран
+      if (chosen.length === 0) {
+        document.getElementById('quizError').textContent =
+          QUESTIONS[current].free ? 'Напиши ответ 😉' : 'Выбери ответ 😉';
+        shake(document.getElementById('quiz'));
+        return;
+      }
 
       answers.push({ question: QUESTIONS[current].text, chosen: chosen });
       current++;
@@ -291,10 +311,9 @@
 
     box.onclick = () => {
       taps++;
-      if (taps < 6) {
-        document.getElementById('hint').textContent = 'Ещё ' + (6 - taps) + '...';
+      if (taps < 10) {
         // коробка трясётся и понемногу растёт
-        const size = 1 + taps * 0.08;
+        const size = 1 + taps * 0.06;
         box.animate(
           [0, -15, 15, -10, 0].map(deg => ({ transform: `scale(${size}) rotate(${deg}deg)` })),
           { duration: 400, fill: 'forwards' }
