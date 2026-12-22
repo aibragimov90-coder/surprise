@@ -5,14 +5,133 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Сюрприз</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      overflow: hidden;
+      touch-action: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-family: Georgia, serif;
+      color: white;
+      background: linear-gradient(#0b1440, #1d3b73 60%, #6a8fc5);
+    }
+    canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    h1 {
+      position: relative;
+      padding: 20px;
+      text-shadow: 0 0 15px #9fd0ff;
+    }
+  </style>
 </head>
 <body>
+  <canvas id="snow"></canvas>
   <h1>Привет! Здесь скоро будет сюрприз 🎄</h1>
 
   <script>
     const tg = window.Telegram.WebApp;
     tg.ready();
     tg.expand();
+    if (tg.disableVerticalSwipes) tg.disableVerticalSwipes();
+
+    // Холст, на котором рисуем снег
+    const canvas = document.getElementById('snow');
+    const ctx = canvas.getContext('2d');
+
+    function resize() {
+      const k = window.devicePixelRatio || 1;
+      canvas.width = window.innerWidth * k;
+      canvas.height = window.innerHeight * k;
+      ctx.scale(k, k);
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    // Создаём снежинки
+    const flakes = [];
+    for (let i = 0; i < 80; i++) {
+      flakes.push({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        r: 3 + Math.random() * 9,
+        speed: 0.4 + Math.random() * 1.2,
+        angle: Math.random() * 6,
+        pushX: 0,
+        pushY: 0
+      });
+    }
+
+    // Запоминаем, где сейчас палец
+    let finger = null;
+    function move(e) { finger = { x: e.clientX, y: e.clientY }; }
+    function stop() { finger = null; }
+    window.addEventListener('pointerdown', move);
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', stop);
+    window.addEventListener('pointercancel', stop);
+
+    // Рисуем одну снежинку с шестью лучиками
+    function drawFlake(f) {
+      ctx.save();
+      ctx.translate(f.x, f.y);
+      ctx.rotate(f.angle);
+      ctx.beginPath();
+      for (let i = 0; i < 6; i++) {
+        ctx.moveTo(0, 0);
+        ctx.lineTo(0, -f.r);
+        ctx.moveTo(0, -f.r * 0.6);
+        ctx.lineTo(-f.r * 0.25, -f.r * 0.85);
+        ctx.moveTo(0, -f.r * 0.6);
+        ctx.lineTo(f.r * 0.25, -f.r * 0.85);
+        ctx.rotate(Math.PI / 3);
+      }
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Анимация: повторяется много раз в секунду
+    function animate() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      ctx.clearRect(0, 0, w, h);
+
+      for (const f of flakes) {
+        if (finger) {
+          const dx = f.x - finger.x;
+          const dy = f.y - finger.y;
+          const d = Math.hypot(dx, dy);
+          if (d > 0 && d < 100) {
+            f.pushX += dx / d * 0.8;
+            f.pushY += dy / d * 0.8;
+          }
+        }
+        f.pushX *= 0.94;
+        f.pushY *= 0.94;
+        f.angle += 0.01;
+        f.x += Math.sin(f.angle) * 0.5 + f.pushX;
+        f.y += f.speed + f.pushY;
+
+        // Улетевшая снежинка возвращается с другой стороны
+        if (f.y > h + 15) { f.y = -15; f.x = Math.random() * w; }
+        if (f.x < -15) f.x = w + 15;
+        if (f.x > w + 15) f.x = -15;
+
+        drawFlake(f);
+      }
+      requestAnimationFrame(animate);
+    }
+    animate();
   </script>
 </body>
 </html>
