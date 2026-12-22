@@ -236,7 +236,8 @@
       },
       {
         text: 'Что я больше всего люблю в тебе?',
-        options: ['Твою улыбку', 'Твои глаза', 'Твой характер (хоть он и вредненький)', 'Абсолютно всё.']
+        options: ['Твою улыбку', 'Твои глаза', 'Твой характер (хоть он и вредненький)', 'Абсолютно всё.'],
+        correct: 'Абсолютно всё.'  // единственный правильный ответ
       }
     ];
 
@@ -269,6 +270,12 @@
         button.className = 'option';
         button.textContent = option;
         button.onclick = () => {
+          // если ответ должен быть один, снимаем отметку с остальных
+          if (q.correct) {
+            box.querySelectorAll('.option').forEach(b => {
+              if (b !== button) b.classList.remove('selected');
+            });
+          }
           button.classList.toggle('selected');
           document.getElementById('quizError').textContent = '';
         };
@@ -294,6 +301,13 @@
       if (chosen.length === 0) {
         document.getElementById('quizError').textContent =
           QUESTIONS[current].free ? 'Напиши ответ 😉' : 'Выбери ответ 😉';
+        shake(document.getElementById('quiz'));
+        return;
+      }
+
+      const right = QUESTIONS[current].correct;
+      if (right && chosen[0] !== right) {
+        document.getElementById('quizError').textContent = 'Не совсем... Подумай ещё 😉';
         shake(document.getElementById('quiz'));
         return;
       }
