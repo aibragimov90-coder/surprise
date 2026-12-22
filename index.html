@@ -59,6 +59,16 @@
       border-color: #ffe29a;
     }
     textarea { resize: none; }
+    #box {
+      display: inline-block;
+      font-size: 120px;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    #box.hidden { display: none; }
+    #giftText, #newYearText { font-size: 19px; line-height: 1.5; }
+    .confetti { position: fixed; left: 50%; top: 50%; font-size: 24px; pointer-events: none; }
     #error {
       min-height: 3em;
       color: #ffe29a;
@@ -113,7 +123,15 @@
   <!-- Экран 4: финал -->
   <div class="screen hidden" id="done">
     <h1>Спасибо, Камила ❤️</h1>
-    <p>Дальше тебя ждёт кое-что ещё...</p>
+    <p id="hint">А это тебе. Нажимай на коробку!</p>
+    <div id="box">🎁</div>
+    <p id="giftText" class="hidden"></p>
+  </div>
+
+  <!-- Экран 5: новогодний подарок по второй фразе -->
+  <div class="screen hidden" id="newyear">
+    <h1>С Новым годом, Камила! 🎆</h1>
+    <p id="newYearText"></p>
   </div>
 
   <!-- Музыка и кнопка звука -->
@@ -128,6 +146,11 @@
 
     // ===== Секретная фраза и музыка =====
     const SECRET = 'Ой, какой прикольный стикер у вас для новеньких';
+    const SECRET_NEW_YEAR = 'Здравствуйте, здравствуйте';
+
+    // ===== Тексты поздравлений (их можно менять) =====
+    const GIFT_TEXT = 'Камила, спасибо, что ты у меня есть. Пусть в новом году у нас будет ещё больше тёплых вечеров и счастливых моментов ❤️';
+    const NEW_YEAR_TEXT = 'Пусть этот год принесёт тебе радость, а нам ещё больше времени вместе. Я тебя люблю ❤️';
 
     const form = document.getElementById('form');
     const input = document.getElementById('phrase');
@@ -149,12 +172,18 @@
 
     form.addEventListener('submit', (event) => {
       event.preventDefault();
-      if (clean(input.value) === clean(SECRET)) {
+      const typed = clean(input.value);
+      let screen = null;
+      if (typed === clean(SECRET)) screen = 'hello';
+      if (typed === clean(SECRET_NEW_YEAR)) screen = 'newyear';
+
+      if (screen) {
         input.blur();
-        document.getElementById('lock').classList.add('hidden');
-        document.getElementById('hello').classList.remove('hidden');
+        document.getElementById('newYearText').textContent = NEW_YEAR_TEXT;
+        show(screen);
         soundButton.classList.remove('hidden');
         playMusic();
+        if (screen === 'newyear') confetti();
       } else {
         errorText.textContent = 'Не та фраза. Подсказка: вспомни про стикер 😉';
         form.classList.remove('shake');
@@ -255,6 +284,48 @@
       if (current < QUESTIONS.length) showQuestion();
       else show('done');
     };
+
+    // ===== Подарочная коробка =====
+    const box = document.getElementById('box');
+    let taps = 0;
+
+    box.onclick = () => {
+      taps++;
+      if (taps < 6) {
+        document.getElementById('hint').textContent = 'Ещё ' + (6 - taps) + '...';
+        // коробка трясётся и понемногу растёт
+        const size = 1 + taps * 0.08;
+        box.animate(
+          [0, -15, 15, -10, 0].map(deg => ({ transform: `scale(${size}) rotate(${deg}deg)` })),
+          { duration: 400, fill: 'forwards' }
+        );
+      } else {
+        box.classList.add('hidden');
+        document.getElementById('hint').classList.add('hidden');
+        const text = document.getElementById('giftText');
+        text.textContent = GIFT_TEXT;
+        text.classList.remove('hidden');
+        confetti();
+      }
+    };
+
+    // Конфетти разлетается из центра экрана
+    function confetti() {
+      const icons = ['🎉', '✨', '❤️', '⭐', '🍊'];
+      for (let i = 0; i < 40; i++) {
+        const piece = document.createElement('span');
+        piece.className = 'confetti';
+        piece.textContent = icons[i % icons.length];
+        document.body.appendChild(piece);
+        const x = (Math.random() - 0.5) * window.innerWidth;
+        const y = (Math.random() - 0.5) * window.innerHeight;
+        piece.animate(
+          [{ transform: 'translate(0, 0)', opacity: 1 },
+           { transform: `translate(${x}px, ${y}px) rotate(360deg)`, opacity: 0 }],
+          { duration: 1500 + Math.random() * 1000, easing: 'ease-out', fill: 'forwards' }
+        ).onfinish = () => piece.remove();
+      }
+    }
 
     // ===== Снег =====
     const canvas = document.getElementById('snow');
