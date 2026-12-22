@@ -6,7 +6,7 @@
   <title>Сюрприз</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Marck+Script&family=Nunito:wght@400;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=1">
+  <link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
   <canvas id="snow"></canvas>
@@ -28,6 +28,11 @@
     <h1>Ура, это ты, Камила! 🎄</h1>
     <p>Ответь на несколько вопросов. Можно выбирать сразу несколько вариантов</p>
     <button id="start">Начать</button>
+    <div id="waiting">
+      <p>До новогоднего подарка осталось:</p>
+      <div id="countdown"></div>
+    </div>
+    <button id="nyButton" class="hidden">Новогоднее поздравление 🎆</button>
   </div>
 
   <!-- Экран 3: вопросы -->
@@ -56,6 +61,6 @@
   <audio id="music" src="jingle.mp3" loop preload="auto"></audio>
   <button id="sound" class="hidden" aria-label="Включить или выключить музыку">🔊</button>
 
-  <script src="script.js?v=1"></script>
+  <script src="script.js?v=3"></script>
 </body>
 </html>

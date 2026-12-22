@@ -5,7 +5,6 @@
 
     // ===== Секретная фраза и музыка =====
     const SECRET = 'Ой, какой прикольный стикер у вас для новеньких';
-    const SECRET_NEW_YEAR = 'Здравствуйте, здравствуйте';
 
     // ===== Тексты поздравлений (их можно менять) =====
     const GIFT_TEXT = 'Камила, спасибо, что ты у меня есть. Пусть в новом году у нас будет ещё больше тёплых вечеров и счастливых моментов ❤️';
@@ -31,18 +30,13 @@
 
     form.addEventListener('submit', (event) => {
       event.preventDefault();
-      const typed = clean(input.value);
-      let screen = null;
-      if (typed === clean(SECRET)) screen = 'hello';
-      if (typed === clean(SECRET_NEW_YEAR)) screen = 'newyear';
-
-      if (screen) {
+      if (clean(input.value) === clean(SECRET)) {
         input.blur();
         document.getElementById('newYearText').textContent = NEW_YEAR_TEXT;
-        show(screen);
+        show('hello');
+        startCountdown();
         soundButton.classList.remove('hidden');
         playMusic();
-        if (screen === 'newyear') confetti();
       } else {
         errorText.textContent = 'Не та фраза. Подсказка: вспомни про стикер 😉';
         shake(form);
@@ -173,6 +167,44 @@
 
       if (current < QUESTIONS.length) showQuestion();
       else show('done');
+    };
+
+    // ===== Обратный отсчёт =====
+    // год, месяц (январь = 0), день, часы, минуты
+    const NEW_YEAR = new Date(2027, 0, 1, 0, 0);
+    let timer = null;
+
+    function startCountdown() {
+      clearInterval(timer);
+      timer = setInterval(tick, 1000);  // обновляем каждую секунду
+      tick();
+    }
+
+    function tick() {
+      const left = Math.ceil((NEW_YEAR - new Date()) / 1000);  // сколько секунд осталось
+
+      // время вышло: прячем таймер и показываем кнопку
+      if (left <= 0) {
+        clearInterval(timer);
+        document.getElementById('waiting').classList.add('hidden');
+        document.getElementById('nyButton').classList.remove('hidden');
+        return;
+      }
+
+      const parts = [
+        [Math.floor(left / 86400), 'дни'],
+        [Math.floor(left / 3600) % 24, 'часы'],
+        [Math.floor(left / 60) % 60, 'мин'],
+        [left % 60, 'сек']
+      ];
+      document.getElementById('countdown').innerHTML = parts
+        .map(([number, label]) => `<div><b>${number}</b>${label}</div>`)
+        .join('');
+    }
+
+    document.getElementById('nyButton').onclick = () => {
+      show('newyear');
+      confetti();
     };
 
     // ===== Подарочная коробка =====
