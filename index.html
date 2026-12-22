@@ -32,7 +32,7 @@
     }
     .hidden { display: none; }
     h1 { text-shadow: 0 0 15px #9fd0ff; }
-    input, .screen button {
+    input, textarea, .screen button {
       box-sizing: border-box;
       width: 100%;
       margin-top: 12px;
@@ -58,6 +58,7 @@
       background: #1f7a4d;
       border-color: #ffe29a;
     }
+    textarea { resize: none; }
     #error {
       min-height: 3em;
       color: #ffe29a;
@@ -86,7 +87,7 @@
 
   <!-- Экран 1: замок с секретной фразой -->
   <div class="screen" id="lock">
-    <h1>Тут спрятан сюрприз 🎁</h1>
+    <h1>Камила, тут спрятан сюрприз 🎁</h1>
     <p>Введи секретную фразу</p>
     <form id="form">
       <input id="phrase" type="text" placeholder="Первое сообщение в нашем чате" autocomplete="off">
@@ -97,7 +98,7 @@
 
   <!-- Экран 2: что видно после правильной фразы -->
   <div class="screen hidden" id="hello">
-    <h1>Ура, это ты! 🎄</h1>
+    <h1>Ура, это ты, Камила! 🎄</h1>
     <p>Ответь на несколько вопросов. Можно выбирать сразу несколько вариантов</p>
     <button id="start">Начать</button>
   </div>
@@ -111,7 +112,7 @@
 
   <!-- Экран 4: финал -->
   <div class="screen hidden" id="done">
-    <h1>Спасибо, любимая ❤️</h1>
+    <h1>Спасибо, Камила ❤️</h1>
     <p>Дальше тебя ждёт кое-что ещё...</p>
   </div>
 
@@ -183,20 +184,20 @@
     // ===== Вопросы (их можно менять) =====
     const QUESTIONS = [
       {
-        text: 'Как проведём новогодние каникулы?',
-        options: ['Дома под пледом с фильмами', 'Гулять и кататься на коньках', 'Съездим куда-нибудь', 'Пойдём в гости']
-      },
-      {
-        text: 'Что обязательно должно быть на столе?',
-        options: ['Оливье', 'Мандарины', 'Много сладкого', 'Суши или пицца']
-      },
-      {
         text: 'Какое свидание устроим в январе?',
-        options: ['Ужин в ресторане', 'Поход в кино', 'Каток', 'Прогулка с горячим шоколадом']
+        options: ['Выпьем кофе в Dosan', 'Покушаем питсу в Stuzzico', 'Съедим чизкейки в Safia', 'Все вместе!']
       },
       {
-        text: 'Какой подарок тебя порадует?',
-        options: ['Украшение', 'Что-то уютное', 'Яркое впечатление', 'Хочу сюрприз']
+        text: 'Куда сходим с тобой в новом году?',
+        options: ['Сходим в кино', 'Покатаемся на коньках', 'Дома под пледом с фильмом', 'Прогуляемся под снегом']
+      },
+      {
+        text: 'Камила, что бы ты хотела на Новый год?',
+        free: true  // свободный ответ вместо вариантов
+      },
+      {
+        text: 'Что я больше всего люблю в тебе?',
+        options: ['Твою улыбку', 'Твои глаза', 'Твой характер (хоть он и вредненький)', 'Абсолютно всё.']
       }
     ];
 
@@ -213,6 +214,16 @@
       document.getElementById('question').textContent = q.text;
       const box = document.getElementById('options');
       box.innerHTML = '';
+
+      if (q.free) {
+        const field = document.createElement('textarea');
+        field.id = 'free';
+        field.rows = 4;
+        field.placeholder = 'Напиши здесь...';
+        box.appendChild(field);
+        return;
+      }
+
       for (const option of q.options) {
         const button = document.createElement('button');
         button.className = 'option';
@@ -228,9 +239,15 @@
     };
 
     document.getElementById('next').onclick = () => {
-      const chosen = [...document.querySelectorAll('.option.selected')]
-        .map(b => b.textContent);
-      if (chosen.length === 0) return;  // без выбора дальше не пускаем
+      let chosen;
+      if (QUESTIONS[current].free) {
+        const text = document.getElementById('free').value.trim();
+        chosen = text ? [text] : [];
+      } else {
+        chosen = [...document.querySelectorAll('.option.selected')]
+          .map(b => b.textContent);
+      }
+      if (chosen.length === 0) return;  // без ответа дальше не пускаем
 
       answers.push({ question: QUESTIONS[current].text, chosen: chosen });
       current++;
