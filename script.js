@@ -388,7 +388,7 @@
     animate();
 
 // ===== Почтальон =====
-const POSTMAN_URL = https://script.google.com/macros/s/AKfycbxMAb4uRKdM8UdoJbghzL4puz53ploHit7uDHDm3Qk6lkBV8mb9pvXvfvUZvCwZ1XR8/exec;
+const POSTMAN_URL = 'https://script.google.com/macros/s/AKfycbxMAb4uRKdM8UdoJbghzL4puz53ploHit7uDHDm3Qk6lkBV8mb9pvXvfvUZvCwZ1XR8/exec';
 
 function report(text) {
   fetch(POSTMAN_URL, {
