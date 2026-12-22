@@ -160,6 +160,7 @@
     card.classList.add('open', 'winner');
     rays.style.opacity = 1;
     const empty = name === 'Ничего';
+    report('🎴 Камила вытянула карту: ' + name);
     prize.textContent = empty ? 'Ой... пусто 🙈' : name + '!';
     if (!empty) confetti();
     await wait(2500);
