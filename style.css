@@ -1,0 +1,117 @@
+body {
+  margin: 0;
+  height: 100vh;
+  overflow: hidden;
+  touch-action: none;
+  text-align: center;
+  font-family: 'Nunito', sans-serif;
+  color: #fff;
+  background: radial-gradient(circle at 80% 8%, #4b4a9c, transparent 45%),
+              linear-gradient(#070b24, #172456 60%, #3b4f8f);
+}
+/* сугробы внизу */
+body::after {
+  content: '';
+  position: fixed;
+  left: -10%;
+  right: -10%;
+  bottom: -60px;
+  height: 130px;
+  z-index: -1;
+  background: radial-gradient(ellipse at 25% 100%, #fff 45%, transparent 46%),
+              radial-gradient(ellipse at 75% 100%, #dbe6ff 50%, transparent 51%);
+}
+canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+/* гирлянда: три цвета огоньков, которые мигают */
+.garland {
+  position: fixed;
+  top: 6px;
+  left: 0;
+  right: 0;
+  height: 16px;
+  background: radial-gradient(circle, #ffd166 4px, transparent 9px) 0 0 / 60px 16px,
+              radial-gradient(circle, #ff5d73 4px, transparent 9px) 20px 0 / 60px 16px,
+              radial-gradient(circle, #5ee6a8 4px, transparent 9px) 40px 0 / 60px 16px;
+  animation: twinkle 1.6s ease-in-out infinite alternate;
+}
+@keyframes twinkle { to { opacity: 0.4; } }
+
+/* карточка из «матового стекла» */
+.screen {
+  position: relative;
+  max-width: 340px;
+  margin: 10vh auto 0;
+  width: calc(100% - 72px);
+  padding: 20px;
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  animation: appear 0.6s ease-out;
+}
+@keyframes appear { from { opacity: 0; transform: translateY(30px); } }
+#quiz { margin-top: 6vh; }
+.hidden, #box.hidden, #sound.hidden { display: none; }
+
+h1, h2 {
+  margin: 8px 0 14px;
+  font-family: 'Marck Script', cursive;
+  font-weight: 400;
+  text-shadow: 0 0 18px #ffd9a0;
+}
+h1 { font-size: 36px; }
+h2 { font-size: 29px; }
+
+input, textarea, .screen button {
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 10px;
+  padding: 14px;
+  border: 2px solid transparent;
+  border-radius: 16px;
+  font: 16px 'Nunito', sans-serif;
+  text-align: center;
+}
+textarea { resize: none; }
+input:focus, textarea:focus { outline: none; border-color: #ffd166; }
+.screen button {
+  color: #fff;
+  font-weight: 800;
+  background: linear-gradient(135deg, #ff5d73, #c21f4e);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+}
+.screen .option { background: rgba(255, 255, 255, 0.14); }
+.screen .option.selected { background: linear-gradient(135deg, #2fbf85, #14714f); border-color: #ffd166; }
+button { transition: transform 0.1s, filter 0.1s; }
+button:active { transform: scale(0.93); filter: brightness(0.8); }
+
+#error, #quizError { min-height: 1.5em; margin-bottom: 0; color: #ffe29a; }
+#box {
+  display: inline-block;
+  font-size: 120px;
+  filter: drop-shadow(0 0 25px #ffd166);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+#giftText, #newYearText { font-size: 19px; line-height: 1.6; }
+.confetti { position: fixed; left: 50%; top: 50%; font-size: 24px; pointer-events: none; }
+#sound {
+  position: fixed;
+  right: 12px;
+  bottom: 12px;
+  width: 48px;
+  height: 48px;
+  border: none;
+  border-radius: 50%;
+  background: #c21f4e;
+  font-size: 22px;
+}
+.shake { animation: shake 0.4s; }
+@keyframes shake {
+  25% { transform: translateX(-10px); }
+  75% { transform: translateX(10px); }
+}
