@@ -135,3 +135,33 @@ button:active { transform: scale(0.93); filter: brightness(0.8); }
 .final .ring { animation: beat 1s infinite; }
 @keyframes beat { 50% { transform: scale(1.12); box-shadow: 0 0 28px #ff5d73; } }
 #nyButton { animation: beat 1.4s infinite; }
+
+
+/* ёлка */
+#tree { margin-top: 3vh; background: rgba(5, 8, 30, 0.65); }
+#treeCanvas { position: static; display: block; width: 100%; height: 340px; pointer-events: auto; }
+#reason { min-height: 3em; font: 24px 'Marck Script', cursive; color: #ffe29a; }
+
+/* карточки желаний */
+#cards { margin-top: 3vh; }
+#deck { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.card { width: 30%; height: 108px; cursor: pointer; transition: transform 0.15s, opacity 0.5s; }
+.card.dim { opacity: 0.35; }
+.flip { position: relative; height: 100%; transform-style: preserve-3d; transition: transform 0.7s; }
+.card.open .flip { transform: rotateY(180deg); }
+.back, .face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  border: 2px solid #ffd166;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.back { font-size: 36px; background: repeating-linear-gradient(45deg, #c21f4e 0 10px, #a5163f 10px 20px); }
+.face { transform: rotateY(180deg); background: #fff8e7; color: #7a1233; font-size: 11px; font-weight: 800; }
+.face b { font-size: 34px; }
+#prize { min-height: 1.5em; font: 24px 'Marck Script', cursive; color: #ffe29a; }

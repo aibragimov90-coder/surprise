@@ -55,12 +55,22 @@
   <div class="screen hidden" id="newyear">
     <h1>С Новым годом, Камила! 🎆</h1>
     <p id="newYearText"></p>
+    <button id="toTree">А теперь ёлка 🎄</button>
   </div>
 
   <!-- Музыка и кнопка звука -->
+     <div class="screen hidden" id="tree">
+    <h2>За что я тебя люблю</h2>
+            <canvas id="treeCanvas"></canvas>
+    <p id="reason">Нажимай на шарики</p>
+  </div>
   <audio id="music" src="jingle.mp3" loop preload="auto"></audio>
   <button id="sound" class="hidden" aria-label="Включить или выключить музыку">🔊</button>
 
   <script src="script.js?v=4"></script>
+  <script src="tree.js?v=1"></script>
+  <script src="cards.js?v=1"></script>
+  <script src="fireworks.js?v=1"></script>
+  <script src="letter.js?v=1"></script>
 </body>
 </html>
