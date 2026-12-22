@@ -48,6 +48,16 @@
       color: white;
       font-weight: bold;
     }
+    #quiz { padding-top: 8vh; }
+    .screen .option {
+      background: rgba(255, 255, 255, 0.18);
+      border: 2px solid transparent;
+      font-weight: normal;
+    }
+    .screen .option.selected {
+      background: #1f7a4d;
+      border-color: #ffe29a;
+    }
     #error {
       min-height: 3em;
       color: #ffe29a;
@@ -79,7 +89,7 @@
     <h1>Тут спрятан сюрприз 🎁</h1>
     <p>Введи секретную фразу</p>
     <form id="form">
-      <input id="phrase" type="text" placeholder="Та самая фраза..." autocomplete="off">
+      <input id="phrase" type="text" placeholder="Первое сообщение в нашем чате" autocomplete="off">
       <button type="submit">Открыть</button>
     </form>
     <p id="error"></p>
@@ -88,7 +98,21 @@
   <!-- Экран 2: что видно после правильной фразы -->
   <div class="screen hidden" id="hello">
     <h1>Ура, это ты! 🎄</h1>
-    <p>Скоро здесь будет кое-что интересное</p>
+    <p>Ответь на несколько вопросов. Можно выбирать сразу несколько вариантов</p>
+    <button id="start">Начать</button>
+  </div>
+
+  <!-- Экран 3: вопросы -->
+  <div class="screen hidden" id="quiz">
+    <h2 id="question"></h2>
+    <div id="options"></div>
+    <button id="next">Дальше</button>
+  </div>
+
+  <!-- Экран 4: финал -->
+  <div class="screen hidden" id="done">
+    <h1>Спасибо, любимая ❤️</h1>
+    <p>Дальше тебя ждёт кое-что ещё...</p>
   </div>
 
   <!-- Музыка и кнопка звука -->
@@ -155,6 +179,65 @@
       if (document.hidden) music.pause();
       else if (musicOn && !soundButton.classList.contains('hidden')) playMusic();
     });
+
+    // ===== Вопросы (их можно менять) =====
+    const QUESTIONS = [
+      {
+        text: 'Как проведём новогодние каникулы?',
+        options: ['Дома под пледом с фильмами', 'Гулять и кататься на коньках', 'Съездим куда-нибудь', 'Пойдём в гости']
+      },
+      {
+        text: 'Что обязательно должно быть на столе?',
+        options: ['Оливье', 'Мандарины', 'Много сладкого', 'Суши или пицца']
+      },
+      {
+        text: 'Какое свидание устроим в январе?',
+        options: ['Ужин в ресторане', 'Поход в кино', 'Каток', 'Прогулка с горячим шоколадом']
+      },
+      {
+        text: 'Какой подарок тебя порадует?',
+        options: ['Украшение', 'Что-то уютное', 'Яркое впечатление', 'Хочу сюрприз']
+      }
+    ];
+
+    const answers = [];  // сюда складываются её ответы
+    let current = 0;     // номер вопроса (счёт идёт с нуля)
+
+    function show(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    function showQuestion() {
+      const q = QUESTIONS[current];
+      document.getElementById('question').textContent = q.text;
+      const box = document.getElementById('options');
+      box.innerHTML = '';
+      for (const option of q.options) {
+        const button = document.createElement('button');
+        button.className = 'option';
+        button.textContent = option;
+        button.onclick = () => button.classList.toggle('selected');
+        box.appendChild(button);
+      }
+    }
+
+    document.getElementById('start').onclick = () => {
+      showQuestion();
+      show('quiz');
+    };
+
+    document.getElementById('next').onclick = () => {
+      const chosen = [...document.querySelectorAll('.option.selected')]
+        .map(b => b.textContent);
+      if (chosen.length === 0) return;  // без выбора дальше не пускаем
+
+      answers.push({ question: QUESTIONS[current].text, chosen: chosen });
+      current++;
+
+      if (current < QUESTIONS.length) showQuestion();
+      else show('done');
+    };
 
     // ===== Снег =====
     const canvas = document.getElementById('snow');
