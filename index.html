@@ -11,9 +11,6 @@
       height: 100vh;
       overflow: hidden;
       touch-action: none;
-      display: flex;
-      align-items: center;
-      justify-content: center;
       text-align: center;
       font-family: Georgia, serif;
       color: white;
@@ -27,16 +24,76 @@
       height: 100%;
       pointer-events: none;
     }
-    h1 {
+    .screen {
       position: relative;
-      padding: 20px;
-      text-shadow: 0 0 15px #9fd0ff;
+      max-width: 340px;
+      margin: 0 auto;
+      padding: 16vh 20px 0;
+    }
+    .hidden { display: none; }
+    h1 { text-shadow: 0 0 15px #9fd0ff; }
+    input, .screen button {
+      box-sizing: border-box;
+      width: 100%;
+      margin-top: 12px;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 16px;
+      text-align: center;
+    }
+    .screen button {
+      background: #c8243c;
+      color: white;
+      font-weight: bold;
+    }
+    #error {
+      min-height: 3em;
+      color: #ffe29a;
+    }
+    #sound {
+      position: fixed;
+      right: 12px;
+      bottom: 12px;
+      width: 48px;
+      height: 48px;
+      border: none;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.2);
+      font-size: 22px;
+    }
+    #sound.hidden { display: none; }
+    .shake { animation: shake 0.4s; }
+    @keyframes shake {
+      25% { transform: translateX(-10px); }
+      75% { transform: translateX(10px); }
     }
   </style>
 </head>
 <body>
   <canvas id="snow"></canvas>
-  <h1>Привет! Здесь скоро будет сюрприз 🎄</h1>
+
+  <!-- Экран 1: замок с секретной фразой -->
+  <div class="screen" id="lock">
+    <h1>Тут спрятан сюрприз 🎁</h1>
+    <p>Введи секретную фразу</p>
+    <form id="form">
+      <input id="phrase" type="text" placeholder="Та самая фраза..." autocomplete="off">
+      <button type="submit">Открыть</button>
+    </form>
+    <p id="error"></p>
+  </div>
+
+  <!-- Экран 2: что видно после правильной фразы -->
+  <div class="screen hidden" id="hello">
+    <h1>Ура, это ты! 🎄</h1>
+    <p>Скоро здесь будет кое-что интересное</p>
+  </div>
+
+  <!-- Музыка и кнопка звука -->
+  <audio id="music" src="jingle.mp3" loop preload="auto"></audio>
+  <button id="sound" class="hidden" aria-label="Включить или выключить музыку">🔊</button>
 
   <script>
     const tg = window.Telegram.WebApp;
@@ -44,7 +101,62 @@
     tg.expand();
     if (tg.disableVerticalSwipes) tg.disableVerticalSwipes();
 
-    // Холст, на котором рисуем снег
+    // ===== Секретная фраза и музыка =====
+    const SECRET = 'Ой, какой прикольный стикер у вас для новеньких';
+
+    const form = document.getElementById('form');
+    const input = document.getElementById('phrase');
+    const errorText = document.getElementById('error');
+    const music = document.getElementById('music');
+    const soundButton = document.getElementById('sound');
+    music.volume = 0.5;
+
+    // Убираем всё лишнее: большие буквы, ё, пробелы и знаки препинания
+    function clean(text) {
+      return text.toLowerCase().replace(/ё/g, 'е').replace(/[^а-яa-z0-9]/g, '');
+    }
+
+    function playMusic() {
+      music.play()
+        .then(() => soundButton.textContent = '🔊')
+        .catch(() => soundButton.textContent = '🔇');
+    }
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (clean(input.value) === clean(SECRET)) {
+        input.blur();
+        document.getElementById('lock').classList.add('hidden');
+        document.getElementById('hello').classList.remove('hidden');
+        soundButton.classList.remove('hidden');
+        playMusic();
+      } else {
+        errorText.textContent = 'Не та фраза. Подсказка: вспомни про стикер 😉';
+        form.classList.remove('shake');
+        void form.offsetWidth;
+        form.classList.add('shake');
+      }
+    });
+
+    let musicOn = true;
+    soundButton.addEventListener('click', () => {
+      if (music.paused) {
+        musicOn = true;
+        playMusic();
+      } else {
+        musicOn = false;
+        music.pause();
+        soundButton.textContent = '🔇';
+      }
+    });
+
+    // Если приложение свернули, музыка замолкает
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) music.pause();
+      else if (musicOn && !soundButton.classList.contains('hidden')) playMusic();
+    });
+
+    // ===== Снег =====
     const canvas = document.getElementById('snow');
     const ctx = canvas.getContext('2d');
 
@@ -57,7 +169,6 @@
     window.addEventListener('resize', resize);
     resize();
 
-    // Создаём снежинки
     const flakes = [];
     for (let i = 0; i < 80; i++) {
       flakes.push({
@@ -71,7 +182,6 @@
       });
     }
 
-    // Запоминаем, где сейчас палец
     let finger = null;
     function move(e) { finger = { x: e.clientX, y: e.clientY }; }
     function stop() { finger = null; }
@@ -80,7 +190,6 @@
     window.addEventListener('pointerup', stop);
     window.addEventListener('pointercancel', stop);
 
-    // Рисуем одну снежинку с шестью лучиками
     function drawFlake(f) {
       ctx.save();
       ctx.translate(f.x, f.y);
@@ -100,7 +209,6 @@
       ctx.restore();
     }
 
-    // Анимация: повторяется много раз в секунду
     function animate() {
       const w = window.innerWidth;
       const h = window.innerHeight;
@@ -122,7 +230,6 @@
         f.x += Math.sin(f.angle) * 0.5 + f.pushX;
         f.y += f.speed + f.pushY;
 
-        // Улетевшая снежинка возвращается с другой стороны
         if (f.y > h + 15) { f.y = -15; f.x = Math.random() * w; }
         if (f.x < -15) f.x = w + 15;
         if (f.x > w + 15) f.x = -15;
